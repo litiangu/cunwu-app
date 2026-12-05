@@ -58,6 +58,8 @@ data class HomeOverview(
  * 从物品列表算出首页资产概览。
  * - 总购入 / 总附加 / 总变现 / 净资产：全物品聚合（Σ(购入+附加) − Σ(变现)）
  * - 使用率：非售出物品占比（占位，可后续替换为「正在使用天数 / 总陪伴天数」语义）
+ *   口径必须取 `status != SOLD`：`ItemEntity` 没有售出日期列，`soldDate` 恒为 null，
+ *   按 `count { soldDate == null }` 算会恒等于总数，卡片永远 100%，物品改「已售出」也不掉。
  * - 消费健康等级：[修复07] 起由外部传入（HomeViewModel 实时调 v5 健康分引擎，与分析页
  *   同源四档 优/良/中/差，空库 "—"）。原实现平均 ItemUiModel.healthScore 快照，
  *   而该快照列从未被写入（恒 0），导致首页恒显「差」、与分析页实时分数矛盾。
@@ -76,7 +78,8 @@ fun List<ItemUiModel>.toOverview(
     val totalAdd = sumOf { it.addPrice }
     val totalSold = sumOf { it.soldPrice }
     val netAsset = totalPurchase + totalAdd - totalSold
-    val useRatePercent = if (isEmpty()) 0.0 else (count { it.soldDate == null }.toDouble() / size) * 100.0
+    val useRatePercent = if (isEmpty()) 0.0
+    else (count { it.status != ItemStatus.SOLD }.toDouble() / size) * 100.0
     val useStateLabel = if (isEmpty()) "暂无数据" else "正在使用"
 
     // 月份按设备本地时区切分：本月 1 日 00:00 的前 1 毫秒即上月末。

@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import kotlin.math.abs
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.litiangu.wuji.data.db.ItemStatus
 import com.litiangu.wuji.ui.designsystem.WujiIcons
 import com.litiangu.wuji.ui.designsystem.categoryVisual
 import androidx.compose.foundation.text.TextAutoSize
@@ -180,7 +181,7 @@ fun ItemDetailOverlay(
                         .size(8.dp)
                         .clip(RoundedCornerShape(50))
                         .background(
-                            if (item.soldDate != null) Color(0xFF9E9E9E) else visual.foreground
+                            if (item.status == ItemStatus.SOLD) Color(0xFF9E9E9E) else visual.foreground
                         ),
                 )
                 Spacer(Modifier.weight(1f))
@@ -268,8 +269,8 @@ fun ItemDetailOverlay(
                 DetailCell(
                     WujiIcons.CircleCheck,
                     "状态",
-                    if (item.soldDate != null) "已售出" else "使用中",
-                    iconTint = if (item.soldDate != null) Color(0xFF9E9E9E) else Color(0xFF52C41A),
+                    item.status.label,
+                    iconTint = statusTint(item.status),
                 )
             }
         }
@@ -396,6 +397,19 @@ private fun ItemDetailAmount(item: ItemUiModel) {
 
 private fun dailyDepreciation(item: ItemUiModel): Double =
     if (item.companionshipDays > 0) item.netAsset / item.companionshipDays else 0.0
+
+/**
+ * 状态格图标色：使用中绿、未使用 / 已售出灰。
+ *
+ * 必须读 `item.status` 而不是 `item.soldDate`：`ItemEntity` 没有售出日期列，
+ * `ItemEntity.toUiModel()` 恒置 `soldDate = null`，按它判断会让详情框永远显示「使用中」。
+ * 配色语义与编辑页 `ItemEditScreen.statusDotColor` 对齐（使用中绿 / 未使用灰）。
+ */
+private fun statusTint(status: ItemStatus): Color = when (status) {
+    ItemStatus.IN_USE -> Color(0xFF52C41A)
+    ItemStatus.UNUSED -> Color(0xFF9E9E9E)
+    ItemStatus.SOLD -> Color(0xFF9E9E9E)
+}
 
 // colorKey → 分类名（与分类表预置名称一致）
 private fun categoryName(colorKey: String?): String = when (colorKey) {
