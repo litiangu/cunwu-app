@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.litiangu.wuji.data.db.ItemStatus
 import com.litiangu.wuji.ui.designsystem.WujiIcons
 import com.litiangu.wuji.ui.designsystem.categoryVisual
+import com.litiangu.wuji.ui.theme.BrandOrange
 import androidx.compose.foundation.text.TextAutoSize
 import com.litiangu.wuji.ui.home.PRIVACY_MASK
 import com.litiangu.wuji.ui.format.formatMoney
@@ -152,7 +153,7 @@ fun ItemDetailOverlay(
                 )
                 .padding(WujiSpace.lg),
         ) {
-            // 顶行：分类徽章 + 状态点 + ×
+            // 顶行：分类徽章 + ×
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
@@ -175,15 +176,6 @@ fun ItemDetailOverlay(
                         )
                     }
                 }
-                Spacer(Modifier.width(WujiSpace.sm))
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(
-                            if (item.status == ItemStatus.SOLD) Color(0xFF9E9E9E) else visual.foreground
-                        ),
-                )
                 Spacer(Modifier.weight(1f))
                 IconButton(
                     onClick = dismiss,
@@ -267,7 +259,7 @@ fun ItemDetailOverlay(
                     iconTint = Color(0xFFC0392B),
                 )
                 DetailCell(
-                    WujiIcons.CircleCheck,
+                    statusIcon(item.status),
                     "状态",
                     item.status.label,
                     iconTint = statusTint(item.status),
@@ -399,16 +391,23 @@ private fun dailyDepreciation(item: ItemUiModel): Double =
     if (item.companionshipDays > 0) item.netAsset / item.companionshipDays else 0.0
 
 /**
- * 状态格图标色：使用中绿、未使用 / 已售出灰。
+ * 状态格图标色：使用中绿、未使用灰、已售出品牌橙。
  *
  * 必须读 `item.status` 而不是 `item.soldDate`：`ItemEntity` 没有售出日期列，
  * `ItemEntity.toUiModel()` 恒置 `soldDate = null`，按它判断会让详情框永远显示「使用中」。
- * 配色语义与编辑页 `ItemEditScreen.statusDotColor` 对齐（使用中绿 / 未使用灰）。
+ * 三个色值与编辑页 `ItemEditScreen.statusDotColor` 逐一相同（#22C55E / #9E9E9E / BrandOrange）。
  */
 private fun statusTint(status: ItemStatus): Color = when (status) {
-    ItemStatus.IN_USE -> Color(0xFF52C41A)
+    ItemStatus.IN_USE -> Color(0xFF22C55E)
     ItemStatus.UNUSED -> Color(0xFF9E9E9E)
-    ItemStatus.SOLD -> Color(0xFF9E9E9E)
+    ItemStatus.SOLD -> BrandOrange
+}
+
+/** 状态格图标：使用中 ✓、未使用 −（闲置）、已售出 ✕，同一套圆形轮廓便于横向对比。 */
+private fun statusIcon(status: ItemStatus): ImageVector = when (status) {
+    ItemStatus.IN_USE -> WujiIcons.CircleCheck
+    ItemStatus.UNUSED -> WujiIcons.CircleMinus
+    ItemStatus.SOLD -> WujiIcons.CircleX
 }
 
 // colorKey → 分类名（与分类表预置名称一致）

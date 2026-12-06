@@ -229,6 +229,21 @@ object WujiIcons {
         )
     }
 
+    val CircleX: ImageVector by lazy {
+        lucide(
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0",
+            "m15 9-6 6",
+            "m9 9 6 6",
+        )
+    }
+
+    val CircleMinus: ImageVector by lazy {
+        lucide(
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0",
+            "M8 12h8",
+        )
+    }
+
     val RefreshCw: ImageVector by lazy {
         lucide(
             "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8",
